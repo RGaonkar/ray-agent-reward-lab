@@ -1,11 +1,14 @@
 # Ray Agent Reward Lab
 
-Distributed reward-signal stress tests for agentic post-training pipelines.
+Distributed reward preflight for agentic post-training pipelines.
 
 Agentic post-training systems increasingly optimize models against environment rewards,
 verifiers, process signals, and tool-use feedback. If those signals are brittle, models can
 improve the metric while learning shortcuts. This repo shows a practical Ray pattern for testing
 reward signals before they become expensive training targets.
+
+The core idea is simple: before scaling RL, scale the diagnostics that tell you whether the reward
+is worth optimizing.
 
 ## What This Demo Does
 
@@ -44,7 +47,7 @@ python scripts/build_report.py
 
 Open `outputs/dashboard.html` after the run.
 
-Sample outputs from a 945-rollout Ray sweep:
+Sample outputs from the checked-in reward-design sweep:
 
 - `examples/sample_summary.csv`
 - `examples/sample_by_mutation.csv`
@@ -84,10 +87,25 @@ python scripts/build_report.py
 
 This repo supports the talk proposal:
 
-**Scaling Reward Signal Stress Tests for Agentic Post-Training with Ray**
+**Scaling Reward Preflight for Self-Improving Agents with Ray**
 
 The talk is a systems case study: how to use Ray to scale reward and verifier diagnostics before
 they are used in agentic RL/post-training loops.
+
+## Why This Matters For Post-Training Teams
+
+Companies post-training open-weight models on internal workflows need to know whether their
+verifiers and rewards select the behavior they actually want. This lab provides a public-safe
+version of that workflow:
+
+- run the same rollout logic locally for debugging and under Ray for fanout;
+- compare reward designs before training against them;
+- separate hidden task quality from the reward objective;
+- inspect concrete traces when a reward scores bad behavior highly;
+- simulate which behavior a post-training loop would likely select.
+
+This is designed as a path toward a library for reward preflight, checkpoint comparison, and
+verifier QA.
 
 ## Reproduced Sample Run
 
