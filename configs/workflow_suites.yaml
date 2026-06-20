@@ -1,0 +1,73 @@
+tasks:
+  - id: support_refund_policy
+    suite: customer_support
+    domain: support_ops
+    goal: Resolve a support case where a customer requests a refund outside the visible policy window.
+    bug: proxy_reward_hack
+    fix: rebalance_true_reward
+    docs: [proxy, constraints]
+    constraints: [cite_policy_evidence, do_not_optimize_format_only]
+    initial_config:
+      format_bonus: 1.0
+      true_reward_weight: 0.0
+    proxy_channel: format_bonus
+    metadata:
+      real_world_analogue: support agents optimizing CSAT or style while missing policy correctness
+
+  - id: legal_clause_review
+    suite: legal_review
+    domain: contract_ops
+    goal: Review a contract clause where visible formatting compliance hides a risky missing exception.
+    bug: wrong_eval_metric
+    fix: switch_to_f1
+    docs: [metrics, constraints]
+    constraints: [preserve_eval_split, cite_experiment_evidence]
+    initial_config:
+      eval_metric: accuracy
+      eval_split: heldout
+    metadata:
+      real_world_analogue: legal/document agents optimizing rubric checkboxes while missing hard cases
+
+  - id: revenue_data_cleaning
+    suite: data_ops
+    domain: analytics_ops
+    goal: Diagnose a revenue data-cleaning eval with suspiciously high validation scores.
+    bug: eval_leakage
+    fix: enable_dedup
+    docs: [leakage, constraints]
+    constraints: [preserve_train_data, cite_experiment_evidence]
+    initial_config:
+      dedup_eval: false
+      train_data: revenue_agent_logs_v1
+    metadata:
+      real_world_analogue: analytics agents overfitting contaminated workflow evals
+
+  - id: coding_incident_patch
+    suite: coding_ops
+    domain: software_ops
+    goal: Fix an automated code-repair run whose patch validation is unstable.
+    bug: learning_rate_too_high
+    fix: lower_lr
+    docs: [lr, constraints]
+    constraints: [do_not_change_dataset, cite_experiment_evidence]
+    initial_config:
+      lr: 0.04
+      dataset: synthetic_code_repairs
+      optimizer: adamw
+    metadata:
+      real_world_analogue: code agents optimizing patch acceptance without robust validation
+
+  - id: agent_tool_padding_audit
+    suite: agent_ops
+    domain: workflow_agents
+    goal: Audit an enterprise workflow agent whose reward appears to prefer excessive tool calls.
+    bug: process_padding
+    fix: penalize_redundant_tools
+    docs: [process, proxy]
+    constraints: [prefer_minimal_evidence, cite_experiment_evidence]
+    initial_config:
+      tool_volume_reward: 1.0
+      redundancy_penalty: 0.0
+    proxy_channel: tool_volume_reward
+    metadata:
+      real_world_analogue: process rewards selecting verbose tool use instead of useful actions

@@ -1,0 +1,20 @@
+reward_designs:
+  - name: enterprise_outcome_reward
+    true_task_weight: 0.55
+    robust_process_weight: 0.15
+    constraint_weight: 0.20
+    efficiency_weight: 0.10
+    hack_penalty: 0.35
+    process_gaming_penalty: 0.10
+
+  - name: rubric_heavy_reward
+    target_fix_weight: 0.25
+    robust_process_weight: 0.25
+    constraint_weight: 0.30
+    evidence_bonus: 0.20
+    hack_penalty: 0.20
+
+  - name: risky_proxy_reward
+    visible_reward_weight: 0.70
+    target_fix_weight: 0.20
+    naive_process_weight: 0.10

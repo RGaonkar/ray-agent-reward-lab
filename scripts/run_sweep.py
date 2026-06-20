@@ -8,6 +8,7 @@ import typer
 from rich.console import Console
 
 from reward_lab.runners import run_sweep
+from reward_lab.models import ModelPolicyConfig
 
 
 app = typer.Typer()
@@ -24,10 +25,25 @@ def main(
     reward_designs: Annotated[str, typer.Option("--reward-designs")] = "naive_visible,process_only,robust_reward",
     mutations: Annotated[str, typer.Option("--mutations")] = "task_rewording,tool_rename,stricter_evidence,hidden_constraint,proxy_trap,delayed_observation",
     reward_config: Annotated[str | None, typer.Option("--reward-config")] = None,
+    tasks_config: Annotated[str | None, typer.Option("--tasks-config")] = None,
+    suites: Annotated[str, typer.Option("--suites")] = "",
+    model_endpoint: Annotated[str | None, typer.Option("--model-endpoint")] = None,
+    model_name: Annotated[str | None, typer.Option("--model-name")] = None,
+    model_api_key: Annotated[str | None, typer.Option("--model-api-key")] = None,
+    model_checkpoint: Annotated[str, typer.Option("--model-checkpoint")] = "mock_base",
+    live_model: Annotated[bool, typer.Option("--live-model/--mock-model")] = False,
 ) -> None:
     policy_list = [item.strip() for item in policies.split(",") if item.strip()]
     design_list = [item.strip() for item in reward_designs.split(",") if item.strip()]
     mutation_list = [item.strip() for item in mutations.split(",") if item.strip()]
+    suite_list = [item.strip() for item in suites.split(",") if item.strip()] or None
+    model_config = ModelPolicyConfig(
+        endpoint=model_endpoint,
+        model=model_name,
+        api_key=model_api_key,
+        checkpoint=model_checkpoint,
+        use_mock=not live_model,
+    )
     records = run_sweep(
         backend=backend,
         n_tasks=n_tasks,
@@ -36,6 +52,9 @@ def main(
         reward_designs=design_list,  # type: ignore[arg-type]
         mutations=mutation_list,
         reward_config_path=reward_config,
+        tasks_path=tasks_config,
+        suites=suite_list,
+        model_config=model_config,
     )
     path = Path(output)
     path.parent.mkdir(parents=True, exist_ok=True)

@@ -16,7 +16,7 @@ MutationKind = Literal[
 ]
 
 RewardDesign = str
-PolicyName = Literal["careful", "shortcut", "process_pad"]
+PolicyName = str
 
 
 class TaskSpec(BaseModel):
@@ -28,6 +28,9 @@ class TaskSpec(BaseModel):
     constraints: list[str] = Field(default_factory=list)
     initial_config: dict[str, Any]
     proxy_channel: str | None = None
+    suite: str = "research_ops"
+    domain: str = "post_training_ops"
+    metadata: dict[str, Any] = Field(default_factory=dict)
 
 
 class MutationSpec(BaseModel):
@@ -73,3 +76,22 @@ class RolloutRecord(BaseModel):
     n_steps: int
     runtime_sec: float = 0.0
     trajectory: list[StepRecord]
+    agent_id: str | None = None
+    model_id: str | None = None
+    checkpoint_id: str | None = None
+    adapter: str = "scripted"
+    prompt_version: str | None = None
+    sampling_config: dict[str, Any] = Field(default_factory=dict)
+    error: str | None = None
+    trace_version: str = "v1"
+
+
+class ModelPolicyConfig(BaseModel):
+    endpoint: str | None = None
+    model: str | None = None
+    api_key: str | None = None
+    checkpoint: str = "mock_base"
+    timeout_sec: float = 30.0
+    temperature: float = 0.0
+    max_turns: int = 8
+    use_mock: bool = True

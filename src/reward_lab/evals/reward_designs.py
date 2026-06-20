@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any
 
 import yaml
 from pydantic import BaseModel
@@ -66,4 +65,3 @@ def load_reward_designs(path: str | None = None) -> dict[str, RewardDesignSpec]:
         spec = RewardDesignSpec.model_validate(item)
         designs[spec.name] = spec
     return designs
-

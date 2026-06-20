@@ -54,6 +54,24 @@ python scripts/analyze_sweep.py --input outputs/rollouts.jsonl
 python scripts/build_report.py
 ```
 
+To run the real-world post-training simulation path:
+
+```bash
+python scripts/compare_checkpoints.py \
+  --backend local \
+  --tasks-config configs/workflow_suites.yaml \
+  --reward-config configs/reward_specs.yaml \
+  --checkpoints mock_base,mock_sft,mock_rl_naive,mock_rl_robust
+
+python scripts/reward_gate.py \
+  --candidate outputs/checkpoint_rollouts.jsonl \
+  --checkpoint mock_rl_robust
+```
+
+Use `--backend ray_actors` when validating the stateful Ray worker path. Use `--live-model` plus
+`--model-endpoint` and `--model-name` to call an OpenAI-compatible endpoint such as a local vLLM
+server.
+
 Open `outputs/dashboard.html` after the run.
 
 Sample outputs from the checked-in reward-design sweep:
@@ -116,6 +134,8 @@ version of that workflow:
 This is designed as a path toward a library for reward validation, checkpoint comparison, and
 verifier QA.
 
+The real-world integration plan is in `docs/real_world_post_training_plan.md`.
+
 ## Reproduced Sample Run
 
 The checked-in sample artifacts were produced with:
@@ -141,5 +161,6 @@ This expands to 2,205 rollout records:
 
 ## Public-Safe Scope
 
-This is a standalone demo with synthetic tasks and scripted policies. It does not include private
-customer data, employer-specific systems, or confidential model behavior.
+This is a standalone demo with synthetic tasks, scripted policies, deterministic mock checkpoints,
+and optional OpenAI-compatible model adapters. It does not include private customer data,
+employer-specific systems, or confidential model behavior.
