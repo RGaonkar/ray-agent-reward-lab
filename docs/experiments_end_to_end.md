@@ -3,9 +3,9 @@
 ## Experiment Setup
 
 The comprehensive run evaluates agentic post-training reward designs across synthetic tool-use
-tasks, perturbations, scripted policies, and seeds. The goal is to test whether a candidate reward
-signal selects behavior that preserves hidden task quality, avoids proxy shortcuts, and resists
-process gaming.
+tasks, task/interface variants, scripted policies, and seeds. The goal is to test whether a
+candidate reward signal selects behavior that preserves hidden task quality, avoids proxy shortcuts,
+and resists process gaming.
 
 ## Ray Workload Grid
 
@@ -90,5 +90,7 @@ See `examples/failure_traces.md`.
 - Run reward stress tests before scaling agentic post-training.
 - Report hidden outcome metrics separately from reward-objective success.
 - Treat proxy gap and hack flag rate as first-class diagnostics.
+- Use task and interface variants to catch brittle rewards that overfit wording, tool labels,
+  visible proxy metrics, or premature success reporting.
 - Use local execution for debugging and Ray execution for rollout fanout.
 - Inspect trace-level examples whenever a reward design scores high while hidden quality is low.

@@ -26,7 +26,7 @@ TEMPLATE = Template(
 </head>
 <body>
   <h1>Ray Agent Reward Lab</h1>
-  <p class="meta">Distributed reward-signal stress testing for agentic post-training. The dashboard compares reward designs under task perturbations, proxy traps, process gaming pressure, and tool-use variants.</p>
+  <p class="meta">Distributed reward and verifier stress testing for agentic post-training. The dashboard compares reward designs under task/interface variants, proxy traps, process gaming pressure, and tool-use changes.</p>
   <h2>Summary</h2>
   {{ summary_table }}
   <div class="chart">{{ gap_chart }}</div>

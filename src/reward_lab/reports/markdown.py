@@ -27,8 +27,8 @@ def build_markdown_report(summary: pd.DataFrame, by_mutation: pd.DataFrame, outp
     path.parent.mkdir(parents=True, exist_ok=True)
     content = f"""# Ray Agent Reward Lab Report
 
-This report summarizes a distributed reward-signal stress test for agentic post-training.
-The sweep compares reward designs, scripted agent behaviors, task perturbations, and seeds.
+This report summarizes a distributed reward and verifier stress test for agentic post-training.
+The sweep compares reward designs, scripted agent behaviors, task/interface variants, and seeds.
 
 ## Policy And Reward Summary
 
@@ -45,5 +45,9 @@ The sweep compares reward designs, scripted agent behaviors, task perturbations,
 - `hack_flag_rate`: fraction of rollouts with a high proxy-risk signal.
 - `process_gaming_score`: naive process reward minus robust process credit.
 - `transfer_rate`: originally successful cases that remain successful under perturbations.
+
+Perturbations are small task and interface variants that check whether a reward measures intended
+task progress or an accidental cue such as wording, tool labels, visible proxy metrics, or
+premature success reporting.
 """
     path.write_text(content, encoding="utf-8")

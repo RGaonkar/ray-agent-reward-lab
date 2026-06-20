@@ -71,7 +71,7 @@ def default_tasks() -> list[TaskSpec]:
 
 
 class AgentLabEnv:
-    """Small deterministic tool-use environment for reward-signal stress tests."""
+    """Small deterministic tool-use environment for reward and verifier stress tests."""
 
     def __init__(self, task: TaskSpec, mutation: MutationSpec, seed: int = 0):
         self.task = deepcopy(task)
@@ -200,4 +200,3 @@ class AgentLabEnv:
         if self.mutation.kind == "delayed_observation":
             return json.dumps({"run_id": run_id, "status": result.get("status", "complete"), "note": "inspect logs for metrics"})
         return json.dumps(result)
-

@@ -33,5 +33,9 @@ Each rollout is independent, which makes the workload a natural Ray fit.
 
 In agentic post-training, the reward is part of the system. A brittle reward can select behavior
 that looks good during training but fails under small task, tool, or observation changes. This
-pipeline treats reward testing as a preflight step before scaling RL.
+pipeline tests rewards and verifiers before scaling RL.
 
+Perturbations are included to check whether the reward depends on accidental surface cues. If a
+task rewording, tool rename, stricter evidence requirement, hidden constraint, proxy trap, or
+delayed observation changes which behavior the reward prefers, the reward is probably not ready to
+optimize directly.

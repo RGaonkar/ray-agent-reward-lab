@@ -21,27 +21,27 @@ Intermediate if emphasizing practical case study and implementation pattern.
 
 ## Title
 
-Scaling Reward Preflight for Self-Improving Agents with Ray
+Scaling Reward and Verifier Stress Tests for Agentic Post-Training with Ray
 
 ## 500-Character Abstract
 
 As teams post-train open-weight models on agentic workflows, rewards and verifiers become
 optimization targets. Brittle signals can select shortcuts instead of robust task solving. This
-talk presents reward preflight: a Ray-based pipeline for distributed rollout sweeps across reward
-designs, perturbations, policies, and seeds, with trace-level debugging and selected-policy
-simulation before expensive RL runs.
+talk presents a Ray-based pipeline for distributed stress tests across reward designs, task
+variants, policies, and seeds, with trace-level debugging and selected-policy simulation before
+expensive RL runs.
 
-Character count: 412
+Character count: 392
 
 ## Longer Abstract
 
 Agentic post-training pipelines increasingly optimize models against reward functions, verifiers,
 rubrics, tool-use signals, and process feedback. If those signals are brittle, RL can amplify proxy
-shortcuts instead of robust task solving. This talk presents reward preflight: a Ray-based pipeline
-for stress-testing candidate rewards before they become expensive training targets.
+shortcuts instead of robust task solving. This talk presents a Ray-based pipeline for
+stress-testing candidate rewards and verifiers before they become expensive training targets.
 
 The implementation runs a distributed grid across synthetic long-horizon tasks, scripted policies,
-reward designs, task/interface perturbations, and seeds. It captures JSONL traces, aggregate
+reward designs, task/interface variants, and seeds. It captures JSONL traces, aggregate
 metrics, dashboards, local-vs-Ray equivalence checks, and a selected-policy simulation that shows
 which behavior each reward design would likely promote. In the demo, naive visible rewards select
 shortcut behavior, process-only rewards select process padding, and robust rewards select the
@@ -74,13 +74,13 @@ submission allows a short affiliation/context note, use language like:
 
 > This talk is aligned with Prime Intellect's public thesis around an open stack for
 > self-improving agents: compute, RL post-training, environments, evals, and inference. The demo is
-> a public-safe reward preflight pattern for testing verifiers before optimization.
+> a public-safe pattern for testing rewards and verifiers before optimization.
 
 Avoid positioning it as an official Prime product announcement.
 
 ## Reviewer-Friendly Bullets
 
-- Ray-native workload: `tasks x policies x reward designs x perturbations x seeds`.
+- Ray-native workload: `tasks x policies x reward designs x task variants x seeds`.
 - Practical gap: reward/verifier QA before expensive RL post-training.
 - Demo included: deterministic synthetic tasks, trace capture, CSV/Markdown/HTML reports.
 - Result: naive rewards select shortcuts, process-only rewards select process padding, robust
@@ -89,6 +89,6 @@ Avoid positioning it as an official Prime product announcement.
 
 ## Backup Titles
 
-- Reward Preflight for Agentic Post-Training with Ray
+- Scaling Reward Validation for Agentic Post-Training with Ray
 - Before You Train the Agent: Scaling Reward Diagnostics with Ray
 - Scaling Verifier Stress Tests for Agentic RL with Ray

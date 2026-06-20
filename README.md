@@ -1,14 +1,13 @@
 # Ray Agent Reward Lab
 
-Distributed reward preflight for agentic post-training pipelines.
+Distributed reward and verifier stress tests for agentic post-training pipelines.
 
 Agentic post-training systems increasingly optimize models against environment rewards,
 verifiers, process signals, and tool-use feedback. If those signals are brittle, models can
 improve the metric while learning shortcuts. This repo shows a practical Ray pattern for testing
 reward signals before they become expensive training targets.
 
-The core idea is simple: before scaling RL, scale the diagnostics that tell you whether the reward
-is worth optimizing.
+The core idea is simple: before scaling RL, test whether the reward is worth optimizing.
 
 ## What This Demo Does
 
@@ -35,6 +34,16 @@ tasks x policies x reward designs x perturbations x seeds
 Ray turns that grid into parallel rollout workers while keeping the code path close to the local
 debugging path. This is the same workload shape that appears in agentic RL and post-training
 systems: many environment interactions, trace capture, reward aggregation, and failure drilldowns.
+
+## Why Perturbations
+
+Perturbations are included to test whether a reward or verifier is measuring the intended task
+outcome, rather than a brittle surface cue.
+
+For example, a good reward should not collapse when a task is reworded, a tool is renamed, an
+evidence requirement becomes stricter, or a visible proxy incentive is introduced. These variants
+are not meant to be adversarial puzzles; they are cheap checks for reward overfitting before RL
+optimization amplifies the failure.
 
 ## Quickstart
 
@@ -87,7 +96,7 @@ python scripts/build_report.py
 
 This repo supports the talk proposal:
 
-**Scaling Reward Preflight for Self-Improving Agents with Ray**
+**Scaling Reward and Verifier Stress Tests for Agentic Post-Training with Ray**
 
 The talk is a systems case study: how to use Ray to scale reward and verifier diagnostics before
 they are used in agentic RL/post-training loops.
@@ -104,7 +113,7 @@ version of that workflow:
 - inspect concrete traces when a reward scores bad behavior highly;
 - simulate which behavior a post-training loop would likely select.
 
-This is designed as a path toward a library for reward preflight, checkpoint comparison, and
+This is designed as a path toward a library for reward validation, checkpoint comparison, and
 verifier QA.
 
 ## Reproduced Sample Run

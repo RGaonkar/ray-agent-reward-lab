@@ -2,15 +2,15 @@
 
 ## Title
 
-Scaling Reward Preflight for Self-Improving Agents with Ray
+Scaling Reward and Verifier Stress Tests for Agentic Post-Training with Ray
 
 ## Abstract
 
 As more teams post-train open-weight models on agentic workflows, reward functions, verifiers,
 rubrics, and process signals become production infrastructure. If those signals are brittle, RL can
-amplify shortcuts instead of robust task solving. This talk presents reward preflight: a Ray-based
-pipeline for stress-testing agentic rewards before expensive post-training runs. The implementation
-runs paired rollout sweeps across reward designs, perturbations, policies, and seeds; captures
+amplify shortcuts instead of robust task solving. This talk presents a Ray-based pipeline for
+stress-testing agentic rewards and verifiers before expensive post-training runs. The implementation
+runs paired rollout sweeps across reward designs, task variants, policies, and seeds; captures
 trace-level failures; and reports which objective a post-training loop would likely select.
 
 The talk is framed from the perspective of RL, agents, and post-training infrastructure: how to
@@ -33,8 +33,8 @@ teams, and evaluation engineers.
 
 ## Takeaways
 
-- How to model reward preflight as a Ray workload.
-- How to run distributed rollout sweeps across reward designs, perturbations, policies, and seeds.
+- How to model reward and verifier stress testing as a Ray workload.
+- How to run distributed rollout sweeps across reward designs, task variants, policies, and seeds.
 - How proxy rewards and naive process rewards fail under post-training selection pressure.
 - How to separate hidden task quality from the reward objective being optimized.
 - How to persist trace-level artifacts for debugging verifier and reward failures.
@@ -45,7 +45,7 @@ teams, and evaluation engineers.
 The core workload is distributed environment interaction:
 
 ```text
-tasks x policies x reward designs x perturbations x seeds
+tasks x policies x reward designs x task variants x seeds
 ```
 
 Ray provides rollout fanout, worker isolation, and a scalable execution path from a few
@@ -58,7 +58,7 @@ slower, or distributed.
 
 Prime Intellect publicly describes its direction as an open stack for self-improving agents:
 compute, RL post-training, environments, evals, and inference. This project focuses on the missing
-diagnostic layer inside that stack: reward and verifier preflight before optimization.
+diagnostic layer inside that stack: reward and verifier validation before optimization.
 
 The alignment is direct:
 
@@ -72,6 +72,23 @@ The alignment is direct:
 
 This should be presented as Prime-aligned expertise, not as a Prime product announcement. The claim
 is that the work fits the public thesis around self-improving agents, environments, RL, and evals.
+
+## Why Test Perturbations
+
+Perturbations answer a practical post-training question: is the reward measuring the behavior we
+want, or is it overfit to an accidental cue in the environment?
+
+The demo uses small task and interface variants to expose common verifier failures:
+
+- task rewording checks whether the reward depends on exact prompt phrasing;
+- tool renaming checks whether the agent is rewarded for tool semantics or tool labels;
+- stricter evidence checks whether final answers are grounded;
+- hidden constraints check whether low-salience requirements survive optimization;
+- proxy traps check whether visible metrics can dominate hidden task quality;
+- delayed observations check whether the policy actually inspects state before reporting success.
+
+These variants are cheap compared with RL runs, and they make reward failures visible before a
+post-training loop turns them into selected behavior.
 
 ## Demo Artifacts
 
@@ -97,4 +114,4 @@ This talk should be pitched as an implementation-heavy systems case study:
 - It is Ray-native because the workload is environment rollout fanout.
 - It is timely because companies are post-training open-weight models on internal workflows.
 - It is public-safe because the demo uses synthetic tasks and scripted policies.
-- It is extensible into a library for reward preflight, checkpoint comparison, and verifier QA.
+- It is extensible into a library for reward validation, checkpoint comparison, and verifier QA.

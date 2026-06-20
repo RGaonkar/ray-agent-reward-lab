@@ -2,9 +2,9 @@
 
 ## North Star
 
-Position the work as **reward preflight for self-improving agents**: a distributed diagnostic layer
-that stress-tests rewards, verifiers, and process signals before an RL post-training loop optimizes
-against them.
+Position the work as **reward and verifier stress testing for agentic post-training**: a
+distributed diagnostic layer that tests rewards, verifiers, and process signals before an RL
+post-training loop optimizes against them.
 
 This lines up with Prime Intellect's public thesis around an open stack for self-improving agents:
 compute, RL post-training, environments, evals, and inference. The repo should read as a public,
@@ -15,10 +15,10 @@ not as a confidential Prime product roadmap.
 
 | Public Prime theme | How this project maps |
 | --- | --- |
-| Open stack for self-improving agents | Reward preflight is a missing quality layer in that stack. |
+| Open stack for self-improving agents | Reward validation is a missing quality layer in that stack. |
 | RL post-training | The selection simulation shows what an objective would likely optimize. |
 | Environments and evals | The code stress-tests environment rewards, rubrics, perturbations, and traces. |
-| Hosted training and hosted evaluations | Preflight diagnostics make hosted RL/eval loops safer and more actionable. |
+| Hosted training and hosted evaluations | Reward diagnostics make hosted RL/eval loops safer and more actionable. |
 | Distributed training and compute | Ray scales the rollout grid before teams spend larger training budgets. |
 | Open and reproducible artifacts | Synthetic tasks, deterministic outputs, and checked-in reports keep claims auditable. |
 
@@ -31,8 +31,8 @@ The talk should argue:
 
 - Agentic post-training turns reward functions and verifiers into optimization targets.
 - Bad objectives do not merely add noise; they select behaviors teams did not intend.
-- In-house post-training teams need a repeatable preflight step before RL runs.
-- Ray is a natural substrate because reward preflight is a distributed environment-interaction
+- In-house post-training teams need a repeatable reward-validation step before RL runs.
+- Ray is a natural substrate because reward stress testing is a distributed environment-interaction
   workload.
 - The implementation demonstrates the pattern end to end with synthetic tasks, scripted policies,
   perturbations, reward variants, trace capture, and selected-policy simulation.
@@ -41,7 +41,7 @@ The talk should argue:
 
 ### Hour 1: Finalize CFP Narrative
 
-- Use title: **Scaling Reward Preflight for Self-Improving Agents with Ray**.
+- Use title: **Scaling Reward and Verifier Stress Tests for Agentic Post-Training with Ray**.
 - Keep the abstract focused on agentic post-training, reward/verifier failure, and distributed
   rollout diagnostics.
 - Add a speaker-perspective line: "from the perspective of RL, agents, and post-training
@@ -72,7 +72,7 @@ Use a five-part talk arc:
 3. **Systems pattern:** run a Ray rollout grid over tasks, policies, reward designs,
    perturbations, and seeds.
 4. **Evidence:** show selected-policy simulation and trace examples.
-5. **Adoption path:** turn reward preflight into a library/API that plugs into real environment
+5. **Adoption path:** turn reward validation into a library/API that plugs into real environment
    suites and post-training loops.
 
 ### Hour 4: Submission And Publish
@@ -87,7 +87,7 @@ Use a five-part talk arc:
 
 The demo can become an adoptable library for post-training teams:
 
-- `RewardPreflightSuite`: declarative experiment spec for tasks, policies, rewards, perturbations,
+- `RewardValidationSuite`: declarative experiment spec for tasks, policies, rewards, perturbations,
   and seeds.
 - Environment adapters: connect synthetic tasks, verifier-style environments, custom
   workflow simulators, and benchmark suites.
@@ -111,6 +111,22 @@ The demo can become an adoptable library for post-training teams:
 - It has code, outputs, and a concrete demo instead of only conceptual slides.
 - It aligns with Prime's public work on environments, evals, RL, and self-improving agents while
   staying public-safe.
+
+## Why Perturbations Belong In The Work
+
+Perturbations are not the main product claim; they are the test method. A post-training reward can
+look good on the exact environment it was designed on while failing under small, realistic changes.
+The variants in this repo check for specific failure classes:
+
+- task rewording: prompt-string overfitting;
+- tool renaming: tool-label overfitting;
+- stricter evidence: ungrounded final reports;
+- hidden constraints: missed low-salience requirements;
+- proxy traps: visible-score optimization that does not improve hidden task quality;
+- delayed observations: reporting success before inspecting the relevant state.
+
+The CFP should describe these as "task and interface variants" when possible. That sounds more
+practical than "perturbations" while keeping the technical idea intact.
 
 ## Public Sources To Cite
 
