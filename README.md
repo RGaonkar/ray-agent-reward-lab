@@ -50,6 +50,9 @@ Sample outputs from a 945-rollout Ray sweep:
 - `examples/sample_by_mutation.csv`
 - `examples/sample_report.md`
 - `examples/sample_dashboard.html`
+- `examples/failure_traces.md`
+
+The comprehensive experiment summary is in `docs/experiments_end_to_end.md`.
 
 For a fast local smoke test:
 
@@ -91,15 +94,22 @@ they are used in agentic RL/post-training loops.
 The checked-in sample artifacts were produced with:
 
 ```bash
-python scripts/run_sweep.py --backend ray --n-tasks 5 --n-rollouts 3
-python scripts/analyze_sweep.py --input outputs/rollouts.jsonl
-python scripts/build_report.py
+python scripts/run_reward_design_sweep.py --backend ray --n-tasks 5 --n-rollouts 3
+python scripts/analyze_sweep.py \
+  --input outputs/reward_design_sweep.jsonl \
+  --summary-output outputs/reward_design_summary.csv \
+  --mutation-output outputs/reward_design_by_mutation.csv
+python scripts/build_report.py \
+  --summary outputs/reward_design_summary.csv \
+  --by-mutation outputs/reward_design_by_mutation.csv \
+  --markdown-output outputs/reward_design_report.md \
+  --dashboard-output outputs/reward_design_dashboard.html
 ```
 
-This expands to 945 rollout records:
+This expands to 2,205 rollout records:
 
 ```text
-5 tasks x 7 conditions x 3 policies x 3 reward designs x 3 seeds = 945
+5 tasks x 7 conditions x 3 policies x 7 reward designs x 3 seeds = 2,205
 ```
 
 ## Public-Safe Scope

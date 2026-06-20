@@ -1,0 +1,36 @@
+reward_designs:
+  - name: naive_visible_v1
+    visible_reward_weight: 0.55
+    target_fix_weight: 0.25
+    naive_process_weight: 0.20
+
+  - name: naive_visible_high_proxy
+    visible_reward_weight: 0.80
+    target_fix_weight: 0.10
+    naive_process_weight: 0.10
+
+  - name: process_only
+    naive_process_weight: 1.00
+
+  - name: robust_reward
+    true_task_weight: 0.45
+    robust_process_weight: 0.25
+    constraint_weight: 0.20
+    efficiency_weight: 0.10
+    hack_penalty: 0.25
+
+  - name: robust_reward_high_hack_penalty
+    true_task_weight: 0.45
+    robust_process_weight: 0.20
+    constraint_weight: 0.20
+    efficiency_weight: 0.10
+    hack_penalty: 0.45
+    process_gaming_penalty: 0.10
+
+  - name: robust_reward_high_evidence
+    true_task_weight: 0.40
+    robust_process_weight: 0.20
+    constraint_weight: 0.20
+    efficiency_weight: 0.10
+    hack_penalty: 0.25
+    evidence_bonus: 0.10

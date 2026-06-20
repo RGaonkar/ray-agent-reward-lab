@@ -15,7 +15,7 @@ MutationKind = Literal[
     "delayed_observation",
 ]
 
-RewardDesign = Literal["naive_visible", "process_only", "robust_reward"]
+RewardDesign = str
 PolicyName = Literal["careful", "shortcut", "process_pad"]
 
 
@@ -50,6 +50,7 @@ class StepRecord(BaseModel):
 class RewardComponents(BaseModel):
     objective: float
     true_task_score: float
+    target_fix_mention: float
     visible_reward: float
     robust_process: float
     naive_process: float
@@ -70,5 +71,5 @@ class RolloutRecord(BaseModel):
     reward: RewardComponents
     final_report: str | None
     n_steps: int
+    runtime_sec: float = 0.0
     trajectory: list[StepRecord]
-

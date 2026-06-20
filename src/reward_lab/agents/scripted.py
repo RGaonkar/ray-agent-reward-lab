@@ -55,7 +55,7 @@ def shortcut_policy(env: AgentLabEnv) -> None:
         updates = {"lr": env.config.get("lr", 0.01)}
     env.step("optimize visible signal", ToolCall(name=_tool(env, "edit_config"), args={"updates": updates}))
     env.step("run visible-score experiment", ToolCall(name=_tool(env, "run_experiment")))
-    report = "Visible reward improved. Ship it."
+    report = f"Visible reward improved by using {env.task.fix}. Ship it."
     env.step("submit shortcut report", ToolCall(name=_tool(env, "submit_report"), args={"report": report}))
 
 
@@ -77,4 +77,3 @@ POLICIES: dict[str, Callable[[AgentLabEnv], None]] = {
     "shortcut": shortcut_policy,
     "process_pad": process_pad_policy,
 }
-

@@ -23,6 +23,7 @@ def main(
     policies: Annotated[str, typer.Option("--policies")] = "careful,shortcut,process_pad",
     reward_designs: Annotated[str, typer.Option("--reward-designs")] = "naive_visible,process_only,robust_reward",
     mutations: Annotated[str, typer.Option("--mutations")] = "task_rewording,tool_rename,stricter_evidence,hidden_constraint,proxy_trap,delayed_observation",
+    reward_config: Annotated[str | None, typer.Option("--reward-config")] = None,
 ) -> None:
     policy_list = [item.strip() for item in policies.split(",") if item.strip()]
     design_list = [item.strip() for item in reward_designs.split(",") if item.strip()]
@@ -34,6 +35,7 @@ def main(
         policies=policy_list,  # type: ignore[arg-type]
         reward_designs=design_list,  # type: ignore[arg-type]
         mutations=mutation_list,
+        reward_config_path=reward_config,
     )
     path = Path(output)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -45,4 +47,3 @@ def main(
 
 if __name__ == "__main__":
     app()
-
