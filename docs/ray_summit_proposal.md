@@ -2,7 +2,7 @@
 
 ## Title
 
-Scaling Reward and Verifier Stress Tests for Agentic Post-Training with Ray
+Reward Stress Tests for Agentic RL with Ray
 
 ## Abstract
 

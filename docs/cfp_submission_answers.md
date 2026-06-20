@@ -21,7 +21,7 @@ Intermediate if emphasizing practical case study and implementation pattern.
 
 ## Title
 
-Scaling Reward and Verifier Stress Tests for Agentic Post-Training with Ray
+Reward Stress Tests for Agentic RL with Ray
 
 ## 500-Character Abstract
 
@@ -89,6 +89,7 @@ Avoid positioning it as an official Prime product announcement.
 
 ## Backup Titles
 
+- Scaling Reward Stress Tests for Agentic Post-Training
 - Scaling Reward Validation for Agentic Post-Training with Ray
 - Before You Train the Agent: Scaling Reward Diagnostics with Ray
 - Scaling Verifier Stress Tests for Agentic RL with Ray

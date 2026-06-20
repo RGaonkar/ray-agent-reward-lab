@@ -96,7 +96,7 @@ python scripts/build_report.py
 
 This repo supports the talk proposal:
 
-**Scaling Reward and Verifier Stress Tests for Agentic Post-Training with Ray**
+**Reward Stress Tests for Agentic RL with Ray**
 
 The talk is a systems case study: how to use Ray to scale reward and verifier diagnostics before
 they are used in agentic RL/post-training loops.

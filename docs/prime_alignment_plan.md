@@ -41,7 +41,7 @@ The talk should argue:
 
 ### Hour 1: Finalize CFP Narrative
 
-- Use title: **Scaling Reward and Verifier Stress Tests for Agentic Post-Training with Ray**.
+- Use title: **Reward Stress Tests for Agentic RL with Ray**.
 - Keep the abstract focused on agentic post-training, reward/verifier failure, and distributed
   rollout diagnostics.
 - Add a speaker-perspective line: "from the perspective of RL, agents, and post-training
