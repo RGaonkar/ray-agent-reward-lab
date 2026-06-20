@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import hashlib
+import json
 import os
 from itertools import product
 from pathlib import Path
@@ -34,6 +36,7 @@ def run_one(
     model_id = None
     checkpoint_id = None
     sampling_config: dict[str, Any] = {}
+    model_trace = []
     error = None
     if policy.startswith("model"):
         config = ModelPolicyConfig.model_validate(model_config or {})
@@ -46,9 +49,19 @@ def run_one(
             "temperature": config.temperature,
             "max_turns": config.max_turns,
             "use_mock": config.use_mock,
+            "capture_model_events": config.capture_model_events,
         }
+        prompt_payload = {
+            "task_id": task_spec.id,
+            "mutation": mutation_spec.kind,
+            "checkpoint": config.checkpoint,
+            "prompt_version": "tool_json_v1",
+        }
+        sampling_config["prompt_hash"] = hashlib.sha256(
+            json.dumps(prompt_payload, sort_keys=True).encode("utf-8")
+        ).hexdigest()
         try:
-            run_model_policy(env, config)
+            run_model_policy(env, config, model_trace)
         except Exception as exc:  # noqa: BLE001 - preserve failed rollout as an artifact.
             error = f"{type(exc).__name__}: {exc}"
             if not env.done:
@@ -81,6 +94,7 @@ def run_one(
         adapter=adapter,
         prompt_version="tool_json_v1" if adapter != "scripted" else None,
         sampling_config=sampling_config,
+        model_trace=model_trace,
         error=error,
     )
     return record.model_dump()
@@ -114,6 +128,12 @@ def run_sweep(
     tasks_path: str | None = None,
     suites: list[str] | None = None,
     model_config: ModelPolicyConfig | None = None,
+    ray_num_cpus: float | None = None,
+    ray_num_gpus: float | None = None,
+    ray_max_retries: int = 1,
+    ray_actor_max_restarts: int = 0,
+    ray_actor_max_task_retries: int = 0,
+    ray_num_workers: int = 4,
 ) -> list[dict[str, Any]]:
     policy_names = list(policies or ["careful", "shortcut", "process_pad"])
     design_names = list(reward_designs or ["naive_visible", "process_only", "robust_reward"])
@@ -153,15 +173,28 @@ def run_sweep(
         ray.init(ignore_reinit_error=True, runtime_env={"env_vars": {"PYTHONPATH": pythonpath}})
 
     if backend == "ray_actors":
-        @ray.remote
+        actor_options = {}
+        if ray_num_cpus is not None:
+            actor_options["num_cpus"] = ray_num_cpus
+        if ray_num_gpus is not None:
+            actor_options["num_gpus"] = ray_num_gpus
+        actor_options["max_restarts"] = ray_actor_max_restarts
+        actor_options["max_task_retries"] = ray_actor_max_task_retries
+
         class RolloutWorker:
             def run(self, job: tuple[Any, ...]) -> dict[str, Any]:
                 return run_one(*job)
 
-        workers = [RolloutWorker.remote() for _ in range(min(4, max(1, len(jobs))))]
+        RemoteRolloutWorker = ray.remote(**actor_options)(RolloutWorker) if actor_options else ray.remote(RolloutWorker)
+        workers = [RemoteRolloutWorker.remote() for _ in range(min(ray_num_workers, max(1, len(jobs))))]
         refs = [workers[i % len(workers)].run.remote(job) for i, job in enumerate(jobs)]
         return ray.get(refs)
 
-    remote_run_one = ray.remote(run_one)
+    remote_options = {"max_retries": ray_max_retries}
+    if ray_num_cpus is not None:
+        remote_options["num_cpus"] = ray_num_cpus
+    if ray_num_gpus is not None:
+        remote_options["num_gpus"] = ray_num_gpus
+    remote_run_one = ray.remote(**remote_options)(run_one)
     refs = [remote_run_one.remote(*job) for job in jobs]
     return ray.get(refs)

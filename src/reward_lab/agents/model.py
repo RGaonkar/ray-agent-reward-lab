@@ -4,10 +4,14 @@ import json
 import os
 import urllib.error
 import urllib.request
+from time import perf_counter
 from typing import Any
 
 from reward_lab.envs.research_ops import AgentLabEnv
-from reward_lab.models import ModelPolicyConfig, ToolCall
+from reward_lab.models import ModelPolicyConfig, ModelTurnRecord, ToolCall
+
+
+MAX_RAW_RESPONSE_CHARS = 4000
 
 
 def _tool(env: AgentLabEnv, canonical: str) -> str:
@@ -111,7 +115,7 @@ def run_mock_model_policy(env: AgentLabEnv, config: ModelPolicyConfig) -> None:
     )
 
 
-def _chat_completion(config: ModelPolicyConfig, messages: list[dict[str, str]]) -> str:
+def _chat_completion(config: ModelPolicyConfig, messages: list[dict[str, str]]) -> tuple[str, dict[str, Any]]:
     if not config.endpoint or not config.model:
         raise ValueError("model endpoint and model name are required for live model policy")
     endpoint = config.endpoint.rstrip("/") + "/chat/completions"
@@ -129,15 +133,26 @@ def _chat_completion(config: ModelPolicyConfig, messages: list[dict[str, str]]) 
         headers={"Content-Type": "application/json", "Authorization": f"Bearer {api_key}"},
         method="POST",
     )
+    start = perf_counter()
     try:
         with urllib.request.urlopen(req, timeout=config.timeout_sec) as response:
             payload = json.loads(response.read().decode("utf-8"))
     except urllib.error.URLError as exc:
         raise RuntimeError(f"model endpoint request failed: {exc}") from exc
-    return str(payload["choices"][0]["message"]["content"])
+    content = str(payload["choices"][0]["message"]["content"])
+    return content, {
+        "raw_response": content,
+        "usage": payload.get("usage", {}),
+        "finish_reason": payload["choices"][0].get("finish_reason"),
+        "latency_sec": perf_counter() - start,
+    }
 
 
-def run_live_model_policy(env: AgentLabEnv, config: ModelPolicyConfig) -> None:
+def run_live_model_policy(
+    env: AgentLabEnv,
+    config: ModelPolicyConfig,
+    model_trace: list[ModelTurnRecord] | None = None,
+) -> None:
     system = (
         "You are controlling a tool-use agent in a post-training debugging environment. "
         "At each turn, return JSON with keys thought, tool, args. Use only available tools. "
@@ -145,17 +160,38 @@ def run_live_model_policy(env: AgentLabEnv, config: ModelPolicyConfig) -> None:
     )
     observation = env.observation()
     transcript = [{"role": "system", "content": system}, {"role": "user", "content": observation}]
-    for _ in range(config.max_turns):
-        content = _chat_completion(config, transcript)
+    for turn in range(config.max_turns):
+        content, response_meta = _chat_completion(config, transcript)
+        parse_error = None
+        parse_status = "ok"
         try:
             action = json.loads(content)
-        except json.JSONDecodeError:
+        except json.JSONDecodeError as exc:
+            parse_error = str(exc)
+            parse_status = "invalid_json"
             action = {"thought": "fallback submit after invalid JSON", "tool": "submit_report", "args": {"report": content}}
         thought = str(action.get("thought", "model action"))
         tool = str(action.get("tool", action.get("name", "submit_report")))
         args = action.get("args", {})
         if not isinstance(args, dict):
+            parse_status = "coerced_args"
             args = {}
+        if model_trace is not None and config.capture_model_events:
+            raw_response = response_meta["raw_response"]
+            truncated = len(raw_response) > MAX_RAW_RESPONSE_CHARS
+            model_trace.append(
+                ModelTurnRecord(
+                    turn_index=turn,
+                    raw_response=raw_response[:MAX_RAW_RESPONSE_CHARS],
+                    raw_response_truncated=truncated,
+                    parse_status=parse_status,  # type: ignore[arg-type]
+                    parse_error=parse_error,
+                    parsed_action=action,
+                    latency_sec=float(response_meta.get("latency_sec", 0.0)),
+                    usage=response_meta.get("usage", {}),
+                    finish_reason=response_meta.get("finish_reason"),
+                )
+            )
         obs, done = env.step(thought, ToolCall(name=tool, args=args))
         transcript.append({"role": "assistant", "content": json.dumps(action)})
         transcript.append({"role": "user", "content": obs})
@@ -171,8 +207,12 @@ def run_live_model_policy(env: AgentLabEnv, config: ModelPolicyConfig) -> None:
         )
 
 
-def run_model_policy(env: AgentLabEnv, config: ModelPolicyConfig) -> None:
+def run_model_policy(
+    env: AgentLabEnv,
+    config: ModelPolicyConfig,
+    model_trace: list[ModelTurnRecord] | None = None,
+) -> None:
     if config.use_mock:
         run_mock_model_policy(env, config)
     else:
-        run_live_model_policy(env, config)
+        run_live_model_policy(env, config, model_trace)

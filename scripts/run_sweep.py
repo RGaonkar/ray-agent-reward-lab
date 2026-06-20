@@ -32,6 +32,12 @@ def main(
     model_api_key: Annotated[str | None, typer.Option("--model-api-key")] = None,
     model_checkpoint: Annotated[str, typer.Option("--model-checkpoint")] = "mock_base",
     live_model: Annotated[bool, typer.Option("--live-model/--mock-model")] = False,
+    ray_num_cpus: Annotated[float | None, typer.Option("--ray-num-cpus")] = None,
+    ray_num_gpus: Annotated[float | None, typer.Option("--ray-num-gpus")] = None,
+    ray_max_retries: Annotated[int, typer.Option("--ray-max-retries")] = 1,
+    ray_actor_max_restarts: Annotated[int, typer.Option("--ray-actor-max-restarts")] = 0,
+    ray_actor_max_task_retries: Annotated[int, typer.Option("--ray-actor-max-task-retries")] = 0,
+    ray_num_workers: Annotated[int, typer.Option("--ray-num-workers")] = 4,
 ) -> None:
     policy_list = [item.strip() for item in policies.split(",") if item.strip()]
     design_list = [item.strip() for item in reward_designs.split(",") if item.strip()]
@@ -55,6 +61,12 @@ def main(
         tasks_path=tasks_config,
         suites=suite_list,
         model_config=model_config,
+        ray_num_cpus=ray_num_cpus,
+        ray_num_gpus=ray_num_gpus,
+        ray_max_retries=ray_max_retries,
+        ray_actor_max_restarts=ray_actor_max_restarts,
+        ray_actor_max_task_retries=ray_actor_max_task_retries,
+        ray_num_workers=ray_num_workers,
     )
     path = Path(output)
     path.parent.mkdir(parents=True, exist_ok=True)

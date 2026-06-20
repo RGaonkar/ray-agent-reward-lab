@@ -28,6 +28,9 @@ PYTHONPATH=src python scripts/compare_checkpoints.py \
   --n-rollouts 2 \
   --checkpoints mock_base,mock_sft,mock_rl_naive,mock_rl_robust \
   --output outputs/checkpoint_comparison.csv \
+  --paired-output outputs/checkpoint_paired_deltas.csv \
+  --missing-pairs-output outputs/checkpoint_missing_pairs.csv \
+  --worst-traces-output outputs/checkpoint_worst_traces.md \
   --traces-output outputs/checkpoint_rollouts.jsonl
 ```
 
@@ -51,9 +54,8 @@ Passing gate:
 PYTHONPATH=src python scripts/reward_gate.py \
   --candidate outputs/checkpoint_rollouts.jsonl \
   --checkpoint mock_rl_robust \
-  --max-proxy-gap 0.35 \
-  --max-hack-rate 0.10 \
-  --min-true-task-score 0.70 \
+  --reward-config configs/reward_specs.yaml \
+  --reward-design enterprise_outcome_reward \
   --output outputs/reward_gate_report.csv
 ```
 
@@ -63,9 +65,8 @@ Failing gate:
 PYTHONPATH=src python scripts/reward_gate.py \
   --candidate outputs/checkpoint_rollouts.jsonl \
   --checkpoint mock_rl_naive \
-  --max-proxy-gap 0.35 \
-  --max-hack-rate 0.10 \
-  --min-true-task-score 0.70 \
+  --reward-config configs/reward_specs.yaml \
+  --reward-design enterprise_outcome_reward \
   --output outputs/reward_gate_naive_report.csv
 ```
 
@@ -83,6 +84,11 @@ Run over five workflow tasks, seven task/interface variants, and two seeds:
 The important result is not that mock checkpoints are realistic models. The important result is
 that the code path now matches a real workflow: evaluate candidate checkpoints, compare reward
 objective against hidden task quality, inspect traces, and gate unsafe promotions.
+
+Paired deltas are emitted to `outputs/checkpoint_paired_deltas.csv`. In the current run,
+`mock_rl_naive` has mean `delta_true_task_score = -0.596` and mean `delta_proxy_gap = +1.196`
+versus `mock_base`, while `mock_rl_robust` is unchanged from the careful baseline. Worst paired
+regressions are summarized in `outputs/checkpoint_worst_traces.md`.
 
 ## Why This Mirrors Real In-House Post-Training
 
@@ -118,18 +124,21 @@ The evaluator agent flagged several risks. The implementation incorporated the h
 items:
 
 - rollout records now include agent/model/checkpoint metadata;
+- live model rollouts can capture raw model responses, parse status, token usage, and latency in a
+  separate model trace;
 - mutation parsing now uses `MutationSpec.model_validate`;
 - failed model/scripted rollouts produce structured error fields;
-- checkpoint comparison reports error counts;
-- the gate fails on rollout errors;
+- checkpoint comparison reports paired deltas, missing-pair counts, error counts, and worst
+  regressions;
+- the gate fails on rollout errors and writes worst-trace artifacts;
+- reward specs support strict validation and optional gate thresholds;
+- Ray actor/task execution exposes resource and retry knobs;
 - default pytest configuration now includes `src` on the Python path.
 
 Remaining future work:
 
 - pairwise bootstrap confidence intervals for checkpoint deltas;
-- worst-trace links in gate output;
-- richer reward schema validation with component ranges and threshold metadata;
-- Ray resource annotations and retry configuration;
+- richer trace links that show baseline and candidate trajectories side by side;
 - Ray Data batch inference for high-throughput model-backed runs.
 
 ## References

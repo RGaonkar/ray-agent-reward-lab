@@ -1,4 +1,12 @@
+from pathlib import Path
+
+import pytest
+
+from reward_lab.agents import model as model_agent
 from reward_lab.evals.metrics import summarize_rollouts
+from reward_lab.evals.reward_designs import RewardDesignSpec, RewardGateSpec, load_reward_designs
+from reward_lab.envs import AgentLabEnv, default_tasks
+from reward_lab.evals.mutations import expand_mutations
 from reward_lab.models import ModelPolicyConfig
 from reward_lab.runners import run_sweep
 
@@ -48,5 +56,89 @@ def test_workflow_suite_tasks_load() -> None:
 
 def test_ray_actor_backend_local_semantics() -> None:
     local = run_sweep(backend="local", n_tasks=1, n_rollouts=1, policies=["careful"])
-    ray_actor = run_sweep(backend="ray_actors", n_tasks=1, n_rollouts=1, policies=["careful"])
+    ray_actor = run_sweep(
+        backend="ray_actors",
+        n_tasks=1,
+        n_rollouts=1,
+        policies=["careful"],
+        ray_actor_max_restarts=1,
+        ray_actor_max_task_retries=1,
+    )
     assert local[0]["reward"] == ray_actor[0]["reward"]
+
+
+def test_reward_spec_validation_rejects_unknown_fields(tmp_path: Path) -> None:
+    spec_path = tmp_path / "bad_rewards.yaml"
+    spec_path.write_text(
+        """
+reward_designs:
+  - name: bad_reward
+    true_task_weight: 1.0
+    typo_weight: 0.5
+""",
+        encoding="utf-8",
+    )
+    with pytest.raises(Exception):
+        load_reward_designs(str(spec_path))
+
+
+def test_reward_spec_validation_rejects_duplicate_names(tmp_path: Path) -> None:
+    spec_path = tmp_path / "duplicate_rewards.yaml"
+    spec_path.write_text(
+        """
+reward_designs:
+  - name: duplicate_reward
+    true_task_weight: 1.0
+  - name: duplicate_reward
+    visible_reward_weight: 1.0
+""",
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError):
+        load_reward_designs(str(spec_path))
+
+
+def test_reward_spec_validation_rejects_infinite_values() -> None:
+    with pytest.raises(Exception):
+        RewardDesignSpec(name="bad", true_task_weight=float("inf"))
+    with pytest.raises(Exception):
+        RewardGateSpec(max_proxy_gap=float("inf"))
+
+
+def test_live_model_trace_records_parse_metadata(monkeypatch: pytest.MonkeyPatch) -> None:
+    def fake_chat_completion(config: ModelPolicyConfig, messages: list[dict[str, str]]):
+        return (
+            '{"thought":"done","tool":"submit_report","args":{"report":"Fix: lower_lr. Evidence: run_1."}}',
+            {"raw_response": '{"thought":"done","tool":"submit_report","args":{"report":"Fix: lower_lr. Evidence: run_1."}}', "usage": {"total_tokens": 12}, "finish_reason": "stop", "latency_sec": 0.01},
+        )
+
+    monkeypatch.setattr(model_agent, "_chat_completion", fake_chat_completion)
+    env = AgentLabEnv(default_tasks()[0], expand_mutations([])[0])
+    trace = []
+    model_agent.run_live_model_policy(
+        env,
+        ModelPolicyConfig(endpoint="http://example.test/v1", model="fake", use_mock=False),
+        trace,
+    )
+    assert trace
+    assert trace[0].parse_status == "ok"
+    assert trace[0].usage["total_tokens"] == 12
+
+
+def test_live_model_endpoint_error_is_preserved() -> None:
+    records = run_sweep(
+        backend="local",
+        n_tasks=1,
+        n_rollouts=1,
+        policies=["model:live_failure"],
+        reward_designs=["robust_reward"],
+        model_config=ModelPolicyConfig(
+            endpoint="http://127.0.0.1:9/v1",
+            model="missing",
+            checkpoint="live_failure",
+            use_mock=False,
+            timeout_sec=0.1,
+        ),
+    )
+    assert records[0]["error"]
+    assert records[0]["adapter"] == "openai_compatible"

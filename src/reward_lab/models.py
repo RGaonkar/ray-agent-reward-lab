@@ -50,6 +50,18 @@ class StepRecord(BaseModel):
     observation: str
 
 
+class ModelTurnRecord(BaseModel):
+    turn_index: int
+    raw_response: str
+    raw_response_truncated: bool = False
+    parse_status: Literal["ok", "invalid_json", "coerced_args"] = "ok"
+    parse_error: str | None = None
+    parsed_action: dict[str, Any] = Field(default_factory=dict)
+    latency_sec: float = 0.0
+    usage: dict[str, Any] = Field(default_factory=dict)
+    finish_reason: str | None = None
+
+
 class RewardComponents(BaseModel):
     objective: float
     true_task_score: float
@@ -82,6 +94,7 @@ class RolloutRecord(BaseModel):
     adapter: str = "scripted"
     prompt_version: str | None = None
     sampling_config: dict[str, Any] = Field(default_factory=dict)
+    model_trace: list[ModelTurnRecord] = Field(default_factory=list)
     error: str | None = None
     trace_version: str = "v1"
 
@@ -95,3 +108,4 @@ class ModelPolicyConfig(BaseModel):
     temperature: float = 0.0
     max_turns: int = 8
     use_mock: bool = True
+    capture_model_events: bool = True
