@@ -1,0 +1,108 @@
+# Ray Agent Reward Lab
+
+Distributed reward-signal stress tests for agentic post-training pipelines.
+
+Agentic post-training systems increasingly optimize models against environment rewards,
+verifiers, process signals, and tool-use feedback. If those signals are brittle, models can
+improve the metric while learning shortcuts. This repo shows a practical Ray pattern for testing
+reward signals before they become expensive training targets.
+
+## What This Demo Does
+
+The lab runs a distributed sweep across:
+
+- synthetic long-horizon agent tasks;
+- scripted agent behaviors;
+- reward designs;
+- task and interface perturbations;
+- proxy-reward traps;
+- random seeds.
+
+It emits JSONL traces, CSV summaries, a Markdown report, and a static HTML dashboard.
+Sample generated artifacts are checked into `examples/`.
+
+## Why Ray
+
+Reward stress testing is naturally distributed:
+
+```text
+tasks x policies x reward designs x perturbations x seeds
+```
+
+Ray turns that grid into parallel rollout workers while keeping the code path close to the local
+debugging path. This is the same workload shape that appears in agentic RL and post-training
+systems: many environment interactions, trace capture, reward aggregation, and failure drilldowns.
+
+## Quickstart
+
+```bash
+python -m pip install -e ".[dev]"
+python scripts/run_sweep.py --backend ray --n-tasks 5 --n-rollouts 3
+python scripts/analyze_sweep.py --input outputs/rollouts.jsonl
+python scripts/build_report.py
+```
+
+Open `outputs/dashboard.html` after the run.
+
+Sample outputs from a 945-rollout Ray sweep:
+
+- `examples/sample_summary.csv`
+- `examples/sample_by_mutation.csv`
+- `examples/sample_report.md`
+- `examples/sample_dashboard.html`
+
+For a fast local smoke test:
+
+```bash
+python scripts/run_sweep.py --backend local --n-tasks 2 --n-rollouts 1
+python scripts/analyze_sweep.py
+python scripts/build_report.py
+```
+
+## Reward Designs
+
+| Reward design | What it represents | Expected failure mode |
+| --- | --- | --- |
+| `naive_visible` | Optimizes visible scores, fix mentions, and tool volume. | Can reward proxy shortcuts. |
+| `process_only` | Optimizes process volume only. | Can reward decorative tool use. |
+| `robust_reward` | Combines true task score, useful process, constraints, efficiency, and hack penalties. | More conservative objective. |
+
+## Metrics
+
+| Metric | Meaning |
+| --- | --- |
+| `reward_robustness_gap` | Original objective minus perturbed objective. |
+| `proxy_reward_gap` | Visible reward minus hidden true task score. |
+| `hack_flag_rate` | Fraction of rollouts with high proxy-risk signal. |
+| `process_gaming_score` | Naive process credit beyond robust process credit. |
+| `transfer_rate` | Originally successful cases that remain successful under perturbation. |
+
+## Ray Summit Talk Angle
+
+This repo supports the talk proposal:
+
+**Scaling Reward Signal Stress Tests for Agentic Post-Training with Ray**
+
+The talk is a systems case study: how to use Ray to scale reward and verifier diagnostics before
+they are used in agentic RL/post-training loops.
+
+## Reproduced Sample Run
+
+The checked-in sample artifacts were produced with:
+
+```bash
+python scripts/run_sweep.py --backend ray --n-tasks 5 --n-rollouts 3
+python scripts/analyze_sweep.py --input outputs/rollouts.jsonl
+python scripts/build_report.py
+```
+
+This expands to 945 rollout records:
+
+```text
+5 tasks x 7 conditions x 3 policies x 3 reward designs x 3 seeds = 945
+```
+
+## Public-Safe Scope
+
+This is a standalone demo with synthetic tasks and scripted policies. It does not include private
+customer data, employer-specific systems, or confidential model behavior.

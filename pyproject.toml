@@ -1,0 +1,31 @@
+[project]
+name = "ray-agent-reward-lab"
+version = "0.1.0"
+description = "Ray-based reward signal stress tests for agentic post-training pipelines"
+requires-python = ">=3.10"
+dependencies = [
+  "ray>=2.20",
+  "pydantic>=2.7",
+  "typer>=0.12",
+  "rich>=13.7",
+  "pandas>=2.2",
+  "numpy>=1.26",
+  "pyyaml>=6.0",
+  "plotly>=5.22",
+  "jinja2>=3.1",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0",
+  "ruff>=0.5",
+  "mypy>=1.10",
+]
+
+[tool.ruff]
+line-length = 100
+
+[tool.mypy]
+python_version = "3.10"
+ignore_missing_imports = true
+

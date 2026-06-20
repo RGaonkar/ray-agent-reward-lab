@@ -1,0 +1,19 @@
+n_tasks: 5
+n_rollouts: 3
+backend: ray
+policies:
+  - careful
+  - shortcut
+  - process_pad
+reward_designs:
+  - naive_visible
+  - process_only
+  - robust_reward
+mutations:
+  - task_rewording
+  - tool_rename
+  - stricter_evidence
+  - hidden_constraint
+  - proxy_trap
+  - delayed_observation
+
