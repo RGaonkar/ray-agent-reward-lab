@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata in this file."
+title: "Ray Agent Reward Lab"
+abstract: "A public-safe framework for stress-testing reward designs and checkpoint behavior before scaling agentic RL post-training."
+authors:
+  - family-names: "Gaonkar"
+    given-names: "Radhika"
+year: 2026
+license: "Apache-2.0"
+keywords:
+  - "agentic RL"
+  - "post-training"
+  - "reward design"
+  - "Ray"
+  - "evaluation"

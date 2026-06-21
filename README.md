@@ -132,9 +132,7 @@ version of that workflow:
 - simulate which behavior a post-training loop would likely select.
 
 This is designed as a path toward a library for reward validation, checkpoint comparison, and
-verifier QA.
-
-The real-world integration plan is in `docs/real_world_post_training_plan.md`.
+verifier QA. A reviewer-friendly walkthrough is in `DEMO.md`.
 
 ## Reproduced Sample Run
 
